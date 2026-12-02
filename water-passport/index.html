@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Passport: see what your gift does</title>
+<meta name="description" content="Water Passport turns every donation into verified safe water and shows you the proof. Class prototype for EGR 201.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      colors: { ink: '#07090F', panel: '#0B0F18', panel2: '#0F1522', pp: '#3F66F0', pphi: '#7C97FF', ppdeep: '#1A33A8', paper: '#EAE5D8', navy: '#2B3A67', mute: '#A3AAB9' },
+      fontFamily: { display: ['"Plus Jakarta Sans"', 'sans-serif'], body: ['Inter', 'sans-serif'], num: ['"Barlow Condensed"', 'sans-serif'] },
+    } }
+  }
+</script>
+<style>
+  :root{
+    --ink:#07090F; --panel:#0B0F18; --panel-2:#0F1522;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+    --text:#F3F1EC; --muted:#A3AAB9;
+    --pp:#3F66F0; --pp-hi:#7C97FF; --pp-deep:#1A33A8; --paper:#EAE5D8; --navy:#2B3A67;
+    --spring:cubic-bezier(.34,1.56,.64,1); --out:cubic-bezier(.22,1,.36,1);
+    --shadow-float: 0 1px 0 rgba(255,255,255,.07) inset, 0 28px 48px -18px rgba(14,32,120,.55), 0 8px 16px -6px rgba(3,6,20,.7);
+    --shadow-raised: 0 1px 0 rgba(255,255,255,.05) inset, 0 18px 36px -16px rgba(10,24,96,.5), 0 4px 10px -2px rgba(3,6,20,.6);
+  }
+  html{background:var(--ink)}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:Inter,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opacity:.07;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  h1,h2,h3,.font-display{font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:-.03em}
+  .num{font-family:"Barlow Condensed",sans-serif;font-weight:900;letter-spacing:-.01em}
+  .glow{position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60% 42% at 50% 0%, rgba(63,102,240,.38), transparent 72%),
+      radial-gradient(34% 30% at 14% 24%, rgba(26,51,168,.30), transparent 72%),
+      radial-gradient(34% 30% at 86% 28%, rgba(63,102,240,.20), transparent 72%)}
+  .gridbg{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px}
+
+  /* nav */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:50;height:64px;background:rgba(7,9,15,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .navlink{color:#D5D9E3;font-size:15px;padding:8px 4px;position:relative;transition:opacity .25s var(--out),transform .25s var(--out);opacity:.82}
+  .navlink:hover{opacity:1;transform:translateY(-1px)}
+  .navlink:focus-visible,.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,summary:focus-visible,.tgl button:focus-visible{outline:2px solid var(--pp-hi);outline-offset:3px;border-radius:999px}
+
+  /* buttons */
+  .btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;border:1px solid transparent;transition:transform .35s var(--spring),opacity .25s var(--out);will-change:transform;isolation:isolate}
+  .btn:hover{transform:translateY(-2px)} .btn:active{transform:scale(.97)}
+  .btn-white{background:#F6F4EE;color:#0A0E1A;box-shadow:0 1px 0 #fff inset,0 10px 24px -10px rgba(124,151,255,.55),0 2px 6px rgba(3,6,20,.55)}
+  .btn-white::after{content:"";position:absolute;inset:-6px;border-radius:999px;z-index:-1;background:radial-gradient(closest-side,rgba(124,151,255,.55),transparent);opacity:0;transition:opacity .3s var(--out)}
+  .btn-white:hover::after{opacity:1}
+  .btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line-2);color:#E8EAF1}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .btn-blue{background:linear-gradient(180deg,#5C84FF,#3F66F0 50%,#2447C9);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 12px 26px -10px rgba(63,102,240,.8),0 2px 6px rgba(3,6,20,.55)}
+  .btn svg{width:16px;height:16px;transition:transform .35s var(--spring)} .btn:hover svg{transform:translateX(3px)}
+
+  /* hero */
+  .pill-hl{display:inline-block;padding:.02em .28em .1em;margin:0 .04em;border-radius:.24em;font-style:italic;color:#fff;transform:rotate(-1.5deg);
+    background:linear-gradient(180deg,#5C84FF 0%,#3F66F0 46%,#2447C9 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(10,25,110,.5),0 14px 34px -8px rgba(63,102,240,.65),0 2px 6px rgba(5,10,40,.6)}
+  .ph{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;background:#10131c;box-shadow:var(--shadow-float);border:1px solid rgba(255,255,255,.08)}
+  .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08)}
+  .ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.6),transparent 58%)}
+  .ph::after{content:"";position:absolute;inset:0;z-index:2;background:var(--pp-deep);mix-blend-mode:multiply;opacity:.62}
+  .float{position:absolute;--r:0deg;transform:rotate(var(--r));animation:bob 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-12px) rotate(calc(var(--r) + 1.2deg))}}
+  .drop{position:absolute;filter:blur(var(--b,1px)) drop-shadow(0 12px 18px rgba(20,40,150,.55));opacity:.92;animation:bob 9s ease-in-out infinite;animation-delay:var(--d,0s);--r:var(--rot,0deg);transform:rotate(var(--r))}
+
+  /* generic card + media */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-raised)}
+  .media{position:relative;border-radius:24px;border:1px solid var(--line);background-color:var(--panel);box-shadow:var(--shadow-raised);overflow:hidden}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pp-hi)}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--out),transform .8s var(--out)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* calculator */
+  .amount{display:flex;align-items:flex-start;gap:6px;line-height:.9}
+  .amount .cur{font:800 34px "Plus Jakarta Sans";margin-top:14px;color:var(--pp-hi)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--pp) var(--fill,30%),rgba(255,255,255,.12) var(--fill,30%))}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.12)}
+  input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--pp)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;margin-top:-10px;background:#F6F4EE;border:0;box-shadow:0 0 0 6px rgba(63,102,240,.35),0 6px 14px rgba(3,6,20,.6)}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#F6F4EE;border:0;box-shadow:0 0 0 6px rgba(63,102,240,.35),0 6px 14px rgba(3,6,20,.6)}
+  input[type=range]:focus-visible{outline:2px solid var(--pp-hi);outline-offset:4px;border-radius:12px}
+  .chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:#DDE1EC;font-weight:600;font-size:14px;cursor:pointer;transition:transform .3s var(--spring),opacity .2s}
+  .chip:hover{transform:translateY(-2px)} .chip:active{transform:scale(.96)}
+  .chip[aria-pressed=true]{background:linear-gradient(180deg,#5C84FF,#3F66F0);border-color:transparent;color:#fff}
+  .seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .seg button{height:40px;border-radius:999px;font-weight:600;font-size:14px;color:#BFC5D3;cursor:pointer;border:0;background:transparent;transition:transform .3s var(--spring),opacity .2s}
+  .seg button:active{transform:scale(.97)}
+  .seg button[aria-pressed=true]{background:#F6F4EE;color:#0A0E1A;box-shadow:0 6px 14px -6px rgba(124,151,255,.6)}
+  #people{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:116px}
+  #people .p{width:26px;height:30px;color:var(--pp-hi);animation:pop .5s var(--spring) both}
+  #people .p.part{opacity:.38}
+  #people .more{height:30px;padding:0 12px;border-radius:99px;background:rgba(124,151,255,.18);color:#CFDAFF;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
+  @keyframes pop{from{opacity:0;transform:scale(.3) translateY(8px)}to{opacity:1;transform:none}}
+  .metric small{display:block;font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--muted);text-transform:uppercase;margin-top:6px}
+
+  /* passport page */
+  .page{background:var(--paper);color:var(--navy);border-radius:18px;box-shadow:0 1px 0 #fff inset,0 30px 50px -22px rgba(0,0,0,.7),0 6px 14px rgba(3,6,20,.5);position:relative;
+    background-image:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.5),transparent 60%)}
+  .stamp{aspect-ratio:1;border-radius:50%;border:2.5px solid var(--navy);display:grid;place-items:center;color:var(--navy);position:relative;opacity:0;transform:scale(1.6) rotate(-14deg)}
+  .stamp b{font:900 20px "Barlow Condensed";letter-spacing:.04em}
+  .stamp svg{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;background:var(--paper);border-radius:50%}
+  .in .stamp{animation:stampin .55s var(--spring) forwards;animation-delay:calc(var(--i)*90ms + 250ms)}
+  @keyframes stampin{to{opacity:1;transform:scale(1) rotate(var(--tilt,-6deg))}}
+  .badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;background:rgba(124,151,255,.16);color:#BFD0FF;font-size:11px;font-weight:600;letter-spacing:.1em}
+  .ok{background:rgba(84,214,150,.14);color:#8FE3B7}
+
+  /* hub */
+  .node{position:absolute;width:30%;display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line-2);font-size:13px;font-weight:600;box-shadow:var(--shadow-raised)}
+  .node svg{width:18px;height:18px;color:var(--pp-hi);flex:none}
+  .hubc{position:absolute;left:35%;top:36%;width:30%;height:28%;border-radius:18px;display:grid;place-items:center;text-align:center;
+    background:linear-gradient(180deg,rgba(124,151,255,.22),rgba(63,102,240,.12));border:1px solid rgba(124,151,255,.5);box-shadow:0 0 60px -6px rgba(63,102,240,.6)}
+
+  /* marquee */
+  .mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .track{display:flex;gap:16px;width:max-content;animation:mq 70s linear infinite}
+  .track.rev{animation-direction:reverse;animation-duration:80s}
+  .mq:hover .track{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .mq .ph{width:150px;height:200px;flex:none;border-radius:14px}
+
+  /* plans */
+  .tgl{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+  .tgl button{height:36px;padding:0 20px;border-radius:99px;font-size:13px;font-weight:600;color:#BFC5D3;cursor:pointer;border:0;background:transparent;transition:transform .3s var(--spring)}
+  .tgl button:active{transform:scale(.97)}
+  .tgl button[aria-pressed=true]{background:rgba(255,255,255,.12);color:#fff}
+  .plan{display:flex;flex-direction:column;padding:28px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);box-shadow:var(--shadow-raised);transition:transform .4s var(--out)}
+  .plan:hover{transform:translateY(-4px)}
+  .plan.hot{border-color:rgba(124,151,255,.55);background:linear-gradient(180deg,rgba(63,102,240,.18),rgba(255,255,255,.02));box-shadow:0 0 0 1px rgba(124,151,255,.25),0 30px 60px -24px rgba(63,102,240,.7),0 6px 14px rgba(3,6,20,.6)}
+  .plan li{display:flex;gap:10px;font-size:14px;color:#C9CEDA;line-height:1.5;padding:7px 0}
+  .plan li svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--pp-hi)}
+
+  /* faq */
+  details.faq{border-top:1px solid var(--line)} details.faq:last-child{border-bottom:1px solid var(--line)}
+  details.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 4px;cursor:pointer;font-weight:500;font-size:16px;color:#E8EAF1}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary .pl{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .35s var(--spring)}
+  details.faq[open] summary .pl{transform:rotate(45deg)}
+  details.faq .ans{padding:0 4px 24px;color:var(--muted);font-size:15px;max-width:60ch;animation:fade .4s var(--out)}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translate(-50%,24px);opacity:0;pointer-events:none;padding:14px 22px;border-radius:999px;background:#F6F4EE;color:#0A0E1A;font-weight:600;font-size:14px;box-shadow:0 20px 40px -12px rgba(63,102,240,.6),0 4px 10px rgba(3,6,20,.6);transition:transform .45s var(--spring),opacity .3s}
+  #toast.on{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:640px){.node{font-size:11px;padding:0 8px;gap:6px;height:48px}.node svg{width:14px;height:14px}.hubc p:first-child{font-size:12px}.stamp b{font-size:17px}}
+  .herostrip{display:none}
+  @media (max-width:1023px){ .float,.drop{display:none} .herostrip{display:flex} }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} .reveal{opacity:1;transform:none} .stamp{opacity:1;transform:rotate(var(--tilt,-6deg))} }
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9BCFF"/><stop offset=".55" stop-color="#3F66F0"/><stop offset="1" stop-color="#1A33A8"/></linearGradient>
+    <symbol id="drop" viewBox="0 0 64 80"><path d="M32 4C32 4 8 34 8 52a24 24 0 0 0 48 0C56 34 32 4 32 4z" fill="url(#dg)"/><path d="M20 50a12 12 0 0 0 8 12" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="person" viewBox="0 0 24 28"><circle cx="12" cy="7" r="5" fill="currentColor"/><path d="M2.5 27c0-6.2 4.2-10 9.5-10s9.5 3.8 9.5 10z" fill="currentColor"/></symbol>
+    <symbol id="check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#2B3A67"/><path d="M5.5 10.5l3 3 6-6.5" stroke="#EAE5D8" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="tick" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5L13.5 8 9 12.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 18 18"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- NAV -->
+<header class="nav">
+  <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+    <a href="#top" class="flex items-center gap-2.5 whitespace-nowrap font-display text-[17px] font-extrabold sm:text-[19px]" aria-label="Water Passport home">
+      <svg width="20" height="25" viewBox="0 0 64 80" aria-hidden="true"><use href="#drop"/></svg>
+      <span>Water Passport</span>
+    </a>
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Primary">
+      <a class="navlink" href="#impact">Your gift</a>
+      <a class="navlink" href="#passport">The passport</a>
+      <a class="navlink" href="#plans">Plans</a>
+      <a class="navlink" href="#faq">Questions</a>
+    </nav>
+    <button class="btn btn-white !h-10 !px-5 whitespace-nowrap" data-toast="Prototype only: no donations are collected."><span class="hidden sm:inline">Sponsor a passport</span><span class="sm:hidden">Sponsor</span></button>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="relative overflow-hidden pt-16" style="min-height:760px">
+  <div class="glow"></div>
+  <div class="gridbg absolute inset-0 opacity-60" style="-webkit-mask-image:radial-gradient(60% 50% at 50% 20%,#000,transparent 80%);mask-image:radial-gradient(60% 50% at 50% 20%,#000,transparent 80%)"></div>
+
+  <!-- floating photo cards -->
+  <figure class="ph float" style="left:13%;top:110px;width:176px;height:262px;--r:-6deg;--d:0s"><img src="images/kitui_donkey-a.jpg" alt="A donkey on a dry riverbed in Kitui County, Kenya" width="176" height="262"></figure>
+  <figure class="ph float" style="left:19%;top:470px;width:142px;height:204px;--r:8deg;--d:1.2s"><img src="images/pump_kilifi-a.jpg" alt="A hand pump water point in Kilifi, Kenya" width="142" height="204"></figure>
+  <figure class="ph float" style="left:3.5%;top:500px;width:120px;height:196px;--r:-4deg;--d:2.1s"><img src="images/boys_tank-a.jpg" alt="Children collecting water at a tank" width="120" height="196"></figure>
+  <figure class="ph float" style="right:9%;top:120px;width:176px;height:262px;--r:5deg;--d:.6s"><img src="images/trocaire-a.jpg" alt="A woman drinking water on a dirt road in Kenya" width="176" height="262"></figure>
+  <figure class="ph float" style="right:19%;top:480px;width:142px;height:204px;--r:-7deg;--d:1.8s"><img src="images/kiosk_bulbul-a.jpg" alt="A water kiosk in a Nairobi settlement" width="142" height="204"></figure>
+  <figure class="ph float" style="right:3%;top:510px;width:120px;height:196px;--r:6deg;--d:2.6s"><img src="images/child_drinking-a.jpg" alt="A child washing hands at a tap" width="120" height="196"></figure>
+  <svg class="drop" style="left:8%;top:150px;width:64px;height:80px;--b:2px;--rot:-18deg;--d:.4s"><use href="#drop"/></svg>
+  <svg class="drop" style="left:29%;top:150px;width:38px;height:48px;--b:0px;--rot:14deg;--d:1.5s"><use href="#drop"/></svg>
+  <svg class="drop" style="right:6%;top:300px;width:78px;height:98px;--b:3px;--rot:16deg;--d:1s"><use href="#drop"/></svg>
+  <svg class="drop" style="right:30%;top:200px;width:34px;height:42px;--b:0px;--rot:-12deg;--d:2s"><use href="#drop"/></svg>
+  <svg class="drop" style="left:20%;top:600px;width:84px;height:104px;--b:4px;--rot:10deg;--d:.8s"><use href="#drop"/></svg>
+
+  <div class="relative z-10 mx-auto flex max-w-[860px] flex-col items-center px-6 pt-[130px] text-center">
+    <span class="badge mb-7">EGR 201 CLASS PROTOTYPE</span>
+    <h1 class="text-[clamp(44px,7.2vw,84px)] font-bold leading-[1.04]">What will your<br><span class="pill-hl">gift</span> do?</h1>
+    <p class="mt-6 max-w-[470px] text-[18px] text-mute">Water Passport turns every donation into verified safe water, and shows you the proof.</p>
+    <a href="#impact" class="btn btn-white mt-9">See your impact <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="herostrip mt-12 w-full justify-center gap-3">
+      <figure class="ph" style="width:104px;height:150px;transform:rotate(-5deg)"><img src="images/kitui_donkey-a.jpg" alt="Donkey on a dry riverbed" width="104" height="150"></figure>
+      <figure class="ph" style="width:104px;height:150px;transform:translateY(12px)"><img src="images/trocaire-a.jpg" alt="Woman drinking water in Kenya" width="104" height="150"></figure>
+      <figure class="ph" style="width:104px;height:150px;transform:rotate(5deg)"><img src="images/kiosk_bulbul-a.jpg" alt="Water kiosk" width="104" height="150"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="impact" class="relative px-6 py-24 md:py-32">
+  <div class="mx-auto max-w-[1120px]">
+    <div class="reveal mx-auto max-w-[720px] text-center">
+      <p class="eyebrow">Your gift, quantified</p>
+      <h2 class="mt-4 text-[clamp(32px,4.6vw,52px)] font-bold leading-[1.08]">Pick an amount. See exactly what it buys.</h2>
+    </div>
+
+    <div class="reveal card mt-14 grid overflow-hidden lg:grid-cols-[430px_1fr]">
+      <!-- controls -->
+      <div class="border-b border-white/10 p-8 lg:border-b-0 lg:border-r">
+        <label for="range" class="text-sm font-medium text-mute">I'd like to give</label>
+        <div class="amount num mt-2 text-[104px]"><span class="cur">$</span><output id="amt" for="range">70</output></div>
+        <input id="range" type="range" min="0" max="100" step="0.5" value="50" aria-label="Gift amount in US dollars">
+        <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick amounts" id="chips">
+          <button class="chip" data-a="15" aria-pressed="false">$15</button>
+          <button class="chip" data-a="70" aria-pressed="true">$70</button>
+          <button class="chip" data-a="350" aria-pressed="false">$350</button>
+          <button class="chip" data-a="1500" aria-pressed="false">$1,500</button>
+        </div>
+        <p class="mb-2 mt-8 text-sm font-medium text-mute">My gift should</p>
+        <div class="seg" role="group" aria-label="What the gift does" id="mode">
+          <button data-m="keep" aria-pressed="false">Keep people supplied</button>
+          <button data-m="connect" aria-pressed="true">Connect new people</button>
+        </div>
+        <p id="helper" class="mt-4 text-[13px] leading-relaxed text-mute"></p>
+      </div>
+
+      <!-- results -->
+      <div class="relative p-8">
+        <div class="gridbg absolute inset-0 opacity-40" style="-webkit-mask-image:radial-gradient(70% 70% at 70% 30%,#000,transparent);mask-image:radial-gradient(70% 70% at 70% 30%,#000,transparent)"></div>
+        <div class="relative">
+          <div class="flex flex-wrap items-end gap-x-12 gap-y-4">
+            <div class="metric"><div class="num text-[84px] leading-[.9]" id="mPeople">0</div><small id="mPeopleL">People</small></div>
+            <div class="metric"><div class="num text-[84px] leading-[.9] text-pphi" id="mLiters">0</div><small>Liters of verified safe water</small></div>
+          </div>
+          <p class="mt-5 font-display text-[22px] font-bold" id="equiv" aria-live="polite"></p>
+          <div id="people" class="mt-5" role="img" aria-label="People supplied"></div>
+          <p class="mt-6 rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-[13px] text-mute" id="math"></p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button class="btn btn-white" data-toast="Prototype only: no donations are collected.">Sponsor this passport <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button class="btn btn-ghost" id="share">Copy my impact link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="mt-5 text-center text-xs text-mute">Illustrative figures from our cost model. About $15 a year covers one person's running cost after household fees; about $55 connects a new person; 20 liters a day is 7,300 liters a year.</p>
+  </div>
+</section>
+
+<!-- FEATURE: passport -->
+<section id="passport" class="px-6 py-24 md:py-32">
+  <div class="mx-auto grid max-w-[1120px] items-center gap-14 lg:grid-cols-2">
+    <div class="reveal media gridbg p-8 md:p-10" id="passcard">
+      <div class="page p-6 md:p-7">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-bold tracking-[.18em]">WATER PASSPORT</p>
+            <p class="num mt-1 text-[34px] leading-none">POINT KT-014</p>
+          </div>
+          <span class="rounded-full border-2 border-navy px-3 py-1 text-[11px] font-bold tracking-widest">SAMPLE RECORD</span>
+        </div>
+        <div class="mt-5 grid grid-cols-4 gap-3 sm:grid-cols-6" id="stamps"></div>
+        <div class="mt-5 grid grid-cols-3 gap-3 border-t-2 border-navy/25 pt-4 text-center">
+          <div><p class="num text-[30px] leading-none">98%</p><p class="mt-1 text-[10px] font-bold tracking-[.14em]">UPTIME</p></div>
+          <div><p class="num text-[30px] leading-none">PASS</p><p class="mt-1 text-[10px] font-bold tracking-[.14em]">LAST LAB TEST</p></div>
+          <div><p class="num text-[30px] leading-none">12 D</p><p class="mt-1 text-[10px] font-bold tracking-[.14em]">SINCE TEST</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2 class="text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">Every liter gets a stamp.</h2>
+      <p class="mt-5 max-w-[48ch] text-[17px] text-mute">Each water point has its own passport. Every month it is tested, treated, and stamped, and the record is public to donors, families, and the county. No stamp, no payment to the operator.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#impact" class="btn btn-white">Start with $15 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#verify" class="btn btn-ghost">How we verify</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE: verification -->
+<section id="verify" class="px-6 py-24 md:py-32">
+  <div class="mx-auto grid max-w-[1120px] items-center gap-14 lg:grid-cols-2">
+    <div class="reveal order-2 lg:order-1">
+      <h2 class="text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">Tested by someone independent.</h2>
+      <p class="mt-5 max-w-[48ch] text-[17px] text-mute">Sensors track pumps and tanks. But only a lab can prove water is free of bacteria, so independent lab tests are the real stamp. If a treatment unit fails, we shut it off or switch to a backup source.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#plans" class="btn btn-white">See the plans <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#faq" class="btn btn-ghost">Read the FAQ</a>
+      </div>
+    </div>
+    <div class="reveal media gridbg order-1 p-8 md:p-10 lg:order-2">
+      <div class="card p-6">
+        <div class="flex items-center justify-between"><p class="font-display text-[17px] font-bold">Lab results</p><span class="badge">SAMPLE DATA</span></div>
+        <ul class="mt-4 divide-y divide-white/10 text-[15px]">
+          <li class="flex items-center justify-between py-3"><span>E. coli</span><span class="badge ok">NOT DETECTED</span></li>
+          <li class="flex items-center justify-between py-3"><span>Fluoride</span><span class="badge ok">WITHIN LIMIT</span></li>
+          <li class="flex items-center justify-between py-3"><span>Salinity (TDS)</span><span class="badge ok">WITHIN LIMIT</span></li>
+          <li class="flex items-center justify-between py-3"><span>Chlorine residual</span><span class="badge ok">PRESENT</span></li>
+        </ul>
+        <div class="mt-5 flex items-center gap-3 text-xs text-mute"><span>Pump uptime, 30 days</span>
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div class="h-full w-[98%] rounded-full" style="background:linear-gradient(90deg,#3F66F0,#7C97FF)"></div></div><span class="font-semibold text-white">98%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE: network -->
+<section class="px-6 py-24 md:py-32">
+  <div class="mx-auto grid max-w-[1120px] items-center gap-14 lg:grid-cols-2">
+    <div class="reveal media gridbg p-6 md:p-8">
+      <div class="relative mx-auto w-full" style="aspect-ratio:520/360">
+        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 520 360" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="rgba(124,151,255,.5)" stroke-width="1.5">
+          <path d="M156 68 C 180 68, 170 180, 182 180"/><path d="M156 180 L 182 180"/><path d="M156 292 C 180 292, 170 180, 182 180"/>
+          <path d="M364 68 C 340 68, 350 180, 338 180"/><path d="M364 180 L 338 180"/><path d="M364 292 C 340 292, 350 180, 338 180"/>
+        </svg>
+        <div class="node" style="left:2%;top:11%"><svg><use href="#person"/></svg>Donors</div>
+        <div class="node" style="left:2%;top:41%"><svg><use href="#drop"/></svg>County</div>
+        <div class="node" style="left:2%;top:71%"><svg><use href="#person"/></svg>Households</div>
+        <div class="hubc"><div><p class="font-display text-[15px] font-extrabold">Water Passport</p><p class="mt-0.5 text-[10px] font-semibold tracking-[.16em] text-pphi">SHARED LEDGER</p></div></div>
+        <div class="node" style="right:2%;top:11%"><svg><use href="#tick"/></svg>Operators</div>
+        <div class="node" style="right:2%;top:41%"><svg><use href="#check"/></svg>Labs</div>
+        <div class="node" style="right:2%;top:71%"><svg><use href="#drop"/></svg>Regulator</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2 class="text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">One ledger for everyone.</h2>
+      <p class="mt-5 max-w-[48ch] text-[17px] text-mute">Donors, counties, households, operators, and independent labs all see the same passport. Money is released to operators only when the stamps verify, so every dollar stays tied to a result.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#impact" class="btn btn-white">Try the calculator <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#plans" class="btn btn-ghost">How families pay</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<section class="py-14" aria-label="Photos from the communities we aim to serve">
+  <div class="mq"><div class="track" id="row1"></div></div>
+  <div class="mq mt-4"><div class="track rev" id="row2"></div></div>
+</section>
+
+<!-- PLANS -->
+<section id="plans" class="px-6 py-24 md:py-32">
+  <div class="mx-auto max-w-[1120px]">
+    <div class="reveal text-center">
+      <h2 class="text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">Families pick a plan.</h2>
+      <p class="mx-auto mt-4 max-w-[52ch] text-[16px] text-mute">The price follows the service. Illustrative prices per household; donors cover the rest, and prices would be set with each community.</p>
+      <div class="tgl mt-7" id="billing" role="group" aria-label="Billing period">
+        <button data-p="m" aria-pressed="true">Monthly</button><button data-p="y" aria-pressed="false">Yearly</button>
+      </div>
+    </div>
+    <div class="reveal mt-12 grid gap-5 md:grid-cols-3">
+      <article class="plan">
+        <h3 class="font-display text-[20px] font-bold">Basic</h3>
+        <p class="mt-1 text-sm text-mute">A working, safe source nearby</p>
+        <p class="mt-6"><span class="num text-[64px] leading-none" data-m="0.75">$0.75</span> <span class="text-sm text-mute" data-per>per household / month</span></p>
+        <button class="btn btn-ghost mt-6 w-full justify-center" data-toast="Prototype only: sign-ups are not open.">Join the waitlist</button>
+        <ul class="mt-6">
+          <li><svg><use href="#tick"/></svg>Fast repair crews</li>
+          <li><svg><use href="#tick"/></svg>A public passport page</li>
+        </ul>
+      </article>
+      <article class="plan hot">
+        <div class="flex items-center justify-between"><h3 class="font-display text-[20px] font-bold">Assured</h3><span class="badge">RECOMMENDED</span></div>
+        <p class="mt-1 text-sm text-mute">Treated and tested monthly</p>
+        <p class="mt-6"><span class="num text-[64px] leading-none" data-m="1.25">$1.25</span> <span class="text-sm text-mute" data-per>per household / month</span></p>
+        <button class="btn btn-blue mt-6 w-full justify-center" data-toast="Prototype only: sign-ups are not open.">Join the waitlist</button>
+        <ul class="mt-6">
+          <li><svg><use href="#tick"/></svg>Everything in Basic</li>
+          <li><svg><use href="#tick"/></svg>Treatment matched to your source</li>
+          <li><svg><use href="#tick"/></svg>Monthly lab test</li>
+        </ul>
+      </article>
+      <article class="plan">
+        <h3 class="font-display text-[20px] font-bold">Verified</h3>
+        <p class="mt-1 text-sm text-mute">Independent lab and public stamp</p>
+        <p class="mt-6"><span class="num text-[64px] leading-none" data-m="1.75">$1.75</span> <span class="text-sm text-mute" data-per>per household / month</span></p>
+        <button class="btn btn-ghost mt-6 w-full justify-center" data-toast="Prototype only: sign-ups are not open.">Join the waitlist</button>
+        <ul class="mt-6">
+          <li><svg><use href="#tick"/></svg>Everything in Assured</li>
+          <li><svg><use href="#tick"/></svg>Independent lab results</li>
+          <li><svg><use href="#tick"/></svg>Credit on your bill if a test fails</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="px-6 py-24 md:py-32">
+  <div class="mx-auto grid max-w-[1120px] gap-12 lg:grid-cols-[1fr_1.4fr]">
+    <h2 class="reveal text-[clamp(34px,5vw,56px)] font-bold leading-[1.05]">Questions</h2>
+    <div class="reveal">
+      <details class="faq" open><summary>Is this real?<svg class="pl"><use href="#plus"/></svg></summary><p class="ans">Water Passport is a class venture prototype for EGR 201 at Princeton. No donations are collected here, and every figure on this page is illustrative.</p></details>
+      <details class="faq"><summary>How do you calculate my impact?<svg class="pl"><use href="#plus"/></svg></summary><p class="ans">From our cost model: about $15 a year covers one person's running cost after household fees, and about $55 connects a new person, so $70 connects one person and covers their first year. At 20 liters a day, one person uses 7,300 liters a year. These are assumptions we will replace with pilot data.</p></details>
+      <details class="faq"><summary>Who checks the water?<svg class="pl"><use href="#plus"/></svg></summary><p class="ans">Independent laboratories test samples for bacteria, salt, and fluoride. Sensors log pump hours, flow, and tank levels, but they cannot prove water is free of bacteria, so the lab test is the stamp.</p></details>
+      <details class="faq"><summary>Can families afford the plans?<svg class="pl"><use href="#plus"/></svg></summary><p class="ans">We aim for about $1 to $2 per household per month, but we do not know yet. Studies in Kenya found payments are often irregular, so a willingness-to-pay survey comes first, and donors cover the gap.</p></details>
+      <details class="faq"><summary>Where would it start?<svg class="pl"><use href="#plus"/></svg></summary><p class="ans">A pilot of 5 to 10 communities in Kitui County, Kenya, about 10,000 people, working with the county and local operators. If it works, we repeat it in new counties and countries.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-white/10 px-6 pb-12 pt-14">
+  <div class="mx-auto max-w-[1120px]">
+    <div class="flex flex-col justify-between gap-8 md:flex-row">
+      <div>
+        <div class="flex items-center gap-2.5 font-display text-[19px] font-extrabold"><svg width="20" height="25" viewBox="0 0 64 80" aria-hidden="true"><use href="#drop"/></svg>Water Passport</div>
+        <p class="mt-3 max-w-[34ch] text-sm text-mute">Safe water, verified. A class venture prototype for EGR 201, Princeton University.</p>
+      </div>
+      <nav class="flex flex-wrap gap-x-8 gap-y-2 whitespace-nowrap text-sm" aria-label="Footer">
+        <a class="navlink" href="#impact">Your gift</a><a class="navlink" href="#passport">The passport</a><a class="navlink" href="#plans">Plans</a><a class="navlink" href="#faq">Questions</a>
+      </nav>
+    </div>
+    <p class="mt-10 max-w-[100ch] text-xs leading-relaxed text-mute">Photos from Wikimedia Commons, converted to black and white: John Nguru Kamau (CC BY-SA 4.0), Nzili (CC BY-SA 4.0), Cecil Dzwowa (CC BY-SA 4.0), Johnnybam (CC BY-SA 4.0), Queen Asali (CC BY-SA 4.0), SuSanA Secretariat (CC BY 2.0), Trócaire (CC BY 2.0). Sample records, lab results, and prices are illustrative. No donations or sign-ups are collected.</p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var RUN=15, CONNECT=70, LPY=7300;
+  var st={amount:70, mode:'connect'};
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function nice(v){var a=5*Math.pow(300,v/100); a = a<100?Math.round(a/5)*5 : a<500?Math.round(a/10)*10 : Math.round(a/50)*50; return Math.max(5,Math.min(1500,a));}
+  function inv(a){return 100*Math.log(a/5)/Math.log(300);}
+  function people(){return st.amount/(st.mode==='keep'?RUN:CONNECT);}
+
+  var shown={p:0,l:0};
+  function countTo(el,key,to,fmtFn){
+    if(reduce){el.textContent=fmtFn(to);shown[key]=to;return;}
+    var from=shown[key], t0=performance.now(), dur=550;
+    cancelAnimationFrame(el._r);
+    clearTimeout(el._t); el._t=setTimeout(function(){cancelAnimationFrame(el._r); el.textContent=fmtFn(to); shown[key]=to;}, dur+60);
+    (function step(t){var k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3), v=from+(to-from)*e; el.textContent=fmtFn(v); if(k<1) el._r=requestAnimationFrame(step); else shown[key]=to;})(t0);
+  }
+
+  function equiv(p){
+    if(p<1) return 'Part of one person’s year: '+Math.round(p*12)+' months';
+    if(p<2) return 'One person, for a year';
+    if(p<5) return 'A small household, for a year';
+    if(p<6) return 'A family of five, for a year';
+    if(p<30) return 'About '+Math.round(p/5)+' families, for a year';
+    var c=Math.round(p/30); return 'About '+c+' classroom'+(c>1?'s':'')+' of 30, for a year';
+  }
+
+  var grid=$('#people');
+  function renderPeople(p){
+    var full=Math.min(Math.floor(p+1e-9),60), frac=p-Math.floor(p+1e-9);
+    var kids=grid.querySelectorAll('.p:not(.part)').length;
+    var old=grid.querySelector('.part'); if(old) old.remove();
+    var more=grid.querySelector('.more'); if(more) more.remove();
+    while(kids>full){ var all=grid.querySelectorAll('.p:not(.part)'); all[all.length-1].remove(); kids--; }
+    while(kids<full){ var s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','p'); s.setAttribute('viewBox','0 0 24 28'); s.innerHTML='<use href="#person"/>'; s.style.animationDelay=Math.min((kids)*12,400)+'ms'; grid.appendChild(s); kids++; }
+    if(frac>=0.1 && Math.floor(p)<60){ var q=document.createElementNS('http://www.w3.org/2000/svg','svg'); q.setAttribute('class','p part'); q.setAttribute('viewBox','0 0 24 28'); q.innerHTML='<use href="#person"/>'; grid.appendChild(q); }
+    if(Math.floor(p)>60){ var m=document.createElement('span'); m.className='more'; m.textContent='+'+fmt(Math.floor(p)-60)+' more'; grid.appendChild(m); }
+    grid.setAttribute('aria-label', fmt(p)+' people supplied');
+  }
+
+  function render(from){
+    var p=people(), liters=p*LPY;
+    $('#amt').textContent=fmt(st.amount);
+    var r=$('#range'); if(from!=='slider') r.value=inv(st.amount);
+    r.style.setProperty('--fill', (r.value)+'%');
+    $$('#chips .chip').forEach(function(b){b.setAttribute('aria-pressed', String(+b.dataset.a===st.amount));});
+    $$('#mode button').forEach(function(b){b.setAttribute('aria-pressed', String(b.dataset.m===st.mode));});
+    var shownP = p<10 ? Math.round(p*10)/10 : Math.round(p);
+    countTo($('#mPeople'),'p',shownP,function(v){return v<10 && shownP<10 ? v.toFixed(1).replace(/\.0$/,'') : fmt(v);});
+    $('#mPeopleL').textContent = Math.round(p*10)/10===1 ? 'Person' : 'People';
+    countTo($('#mLiters'),'l',liters,fmt);
+    $('#equiv').textContent=equiv(p);
+    renderPeople(p);
+    var unit = st.mode==='keep'?RUN:CONNECT;
+    $('#math').textContent = '$'+fmt(st.amount)+' ÷ $'+unit+' = '+(Math.round(p*10)/10)+' '+(st.mode==='keep'?'person-years':'people')+' × 7,300 L = '+fmt(liters)+' liters'+(st.mode==='connect'?' in the first year':'');
+    $('#helper').textContent = st.mode==='keep'
+      ? '$15 keeps one person supplied with verified safe water for a year, covering the running cost that household fees do not.'
+      : '$70 connects one new person ($55 to rehabilitate and treat the source) and covers their first year ($15). After that, household fees, county contracts, and donors keep it running.';
+    try{ var u=new URL(location.href); u.searchParams.set('amount',st.amount); u.searchParams.set('mode',st.mode); history.replaceState(null,'',u); }catch(e){}
+  }
+
+  $('#range').addEventListener('input',function(e){st.amount=nice(+e.target.value); render('slider');});
+  $$('#chips .chip').forEach(function(b){b.addEventListener('click',function(){st.amount=+b.dataset.a; render();});});
+  $$('#mode button').forEach(function(b){b.addEventListener('click',function(){st.mode=b.dataset.m; render();});});
+
+  var qp=new URLSearchParams(location.search);
+  if(qp.get('mode')==='keep'||qp.get('mode')==='connect') st.mode=qp.get('mode');
+  var qa=+qp.get('amount'); if(qa>=5&&qa<=1500) st.amount=Math.round(qa);
+  render();
+
+  // toast
+  var tt; function toast(msg){var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('on')},2600);}
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-toast]'); if(b) toast(b.dataset.toast);});
+  $('#share').addEventListener('click',function(){var url=location.href; (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Link copied');},function(){toast('Copy the address bar to share');});});
+
+  // stamps
+  var months='JFMAMJJASOND'.split(''), sw=$('#stamps'), tilts=[-6,4,-3,7,-8,3];
+  months.forEach(function(m,i){var d=document.createElement('div'); d.className='stamp'; d.style.setProperty('--i',i); d.style.setProperty('--tilt',tilts[i%6]+'deg'); d.innerHTML='<b>'+m+'</b><svg viewBox="0 0 20 20"><use href="#check"/></svg>'; sw.appendChild(d);});
+
+  // marquee
+  var imgs=['kitui_donkey','pump_kilifi','child_drinking','kiosk_bulbul','boys_tank','trocaire','woman_cans'];
+  function fill(id,order){var el=$(id), html=''; for(var k=0;k<2;k++) order.forEach(function(n){html+='<figure class="ph"><img src="images/'+n+'.jpg" alt="" loading="lazy" width="150" height="200"></figure>';}); el.innerHTML=html;}
+  fill('#row1',imgs.map(function(n){return n+'-a'}));
+  fill('#row2',imgs.slice().reverse().map(function(n){return n+'-b'}));
+
+  // plans toggle
+  $$('#billing button').forEach(function(b){b.addEventListener('click',function(){
+    var yearly=b.dataset.p==='y';
+    $$('#billing button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    $$('.plan [data-m]').forEach(function(el){var v=+el.dataset.m*(yearly?12:1); el.textContent='$'+(yearly?v.toFixed(0):v.toFixed(2));});
+    $$('[data-per]').forEach(function(el){el.textContent=yearly?'per household / year':'per household / month';});
+  });});
+
+  // reveal on scroll
+  var els=$$('.reveal');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}})},{threshold:.12}); els.forEach(function(el){io.observe(el)});}
+  else els.forEach(function(el){el.classList.add('in')});
+})();
+</script>
+</body>
+</html>

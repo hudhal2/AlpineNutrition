@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+temporary screenshots/
+.vercel/
+.env
+.env.*
